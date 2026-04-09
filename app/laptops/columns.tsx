@@ -22,7 +22,7 @@ import {
 import { useState } from "react"
 import { toast } from "sonner"
 import EditLaptopForm from "./edit-laptop-form"
-import { deleteLaptop } from "./actions"
+import { deleteLaptop, retireLaptop } from "./actions"
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog"
 import { LaptopHistoryModal } from "@/components/laptop-history-modal"
 import { WipeLaptopModal } from "@/components/wipe-laptop-modal"
@@ -43,6 +43,20 @@ function ActionsCell({ laptop }: { laptop: LaptopWithStaff }) {
   const [markRepairModalOpen, setMarkRepairModalOpen] = useState(false)
   const [assignLaptopModalOpen, setAssignLaptopModalOpen] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [retireModalOpen, setRetireModalOpen] = useState(false)
+  const [isRetiring, setIsRetiring] = useState(false)
+
+  const handleRetire = async () => {
+    setIsRetiring(true)
+    const result = await retireLaptop(laptop.id)
+    if (result?.error) {
+      toast.error('Error: ' + result.error)
+    } else {
+      toast.success('Laptop retired successfully')
+      setRetireModalOpen(false)
+    }
+    setIsRetiring(false)
+  }
 
   const handleDelete = async () => {
     setIsDeleting(true)
@@ -112,6 +126,14 @@ function ActionsCell({ laptop }: { laptop: LaptopWithStaff }) {
           <DropdownMenuItem onClick={() => setHistoryModalOpen(true)}>
             View History
           </DropdownMenuItem>
+          {laptop.status !== 'Retired' && (
+            <DropdownMenuItem
+              onClick={() => setRetireModalOpen(true)}
+              className="text-red-600"
+            >
+              Retire Laptop
+            </DropdownMenuItem>
+          )}
           {laptop.status === 'In Repair' && (
             <DropdownMenuItem 
               onClick={() => setRepairModalOpen(true)}
@@ -164,6 +186,17 @@ function ActionsCell({ laptop }: { laptop: LaptopWithStaff }) {
         description="Are you sure you want to delete this laptop? This will remove it from the inventory system."
         itemName={laptop.deviceName || `${laptop.make} ${laptop.model} (${laptop.serialNumber})`}
         isDeleting={isDeleting}
+      />
+
+      {/* Retire Confirm */}
+      <ConfirmDeleteDialog
+        isOpen={retireModalOpen}
+        onClose={() => setRetireModalOpen(false)}
+        onConfirm={handleRetire}
+        title="Retire Laptop"
+        description="Are you sure you want to retire this laptop? It will be marked as Retired and removed from active use."
+        itemName={laptop.deviceName || `${laptop.make} ${laptop.model} (${laptop.serialNumber})`}
+        isDeleting={isRetiring}
       />
 
       {/* History Modal */}

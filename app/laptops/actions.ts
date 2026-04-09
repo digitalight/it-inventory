@@ -688,3 +688,21 @@ export async function markLaptopForRepair(formData: FormData) {
     return { error: 'Failed to mark laptop for repair. Please try again.' };
   }
 }
+
+export async function retireLaptop(laptopId: string) {
+  try {
+    await LaptopManager.updateLaptopStatus(laptopId, 'Retired', {
+      reason: 'Laptop retired',
+      changedBy: 'System',
+    });
+
+    revalidatePath('/laptops');
+    revalidatePath(`/laptops/${laptopId}`);
+    revalidatePath('/');
+
+    return { success: true };
+  } catch (error) {
+    console.error('Failed to retire laptop:', error);
+    return { error: 'Failed to retire laptop. Please try again.' };
+  }
+}

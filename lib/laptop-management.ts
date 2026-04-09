@@ -192,11 +192,6 @@ export class LaptopManager {
       throw new Error('Returned laptops can only be set to Available (after wiping) or In Repair');
     }
 
-    // Retired laptops cannot change status
-    if (fromStatus === 'Retired') {
-      throw new Error('Retired laptops cannot change status');
-    }
-
     // If laptop is assigned, certain transitions require unassignment
     if (isAssigned && ['Available', 'Retired', 'Returned'].includes(toStatus)) {
       // This is handled in the updateLaptopStatus method
