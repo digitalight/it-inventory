@@ -2,7 +2,7 @@
 "use client" // This file needs to be a Client Component for interactivity
 
 import { ColumnDef } from "@tanstack/react-table"
-import { ArrowUpDown, MoreHorizontal } from "lucide-react"
+import { ArrowUpDown, MoreHorizontal, History } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -25,6 +25,7 @@ import EditStaffForm from "./edit-staff-form"
 import { deleteStaff } from "./actions"
 import { ConfirmDeleteDialog } from "@/components/confirm-delete-dialog"
 import { AssignLaptopModal } from "@/components/assign-laptop-modal"
+import { StaffHistoryModal } from "@/components/staff-history-modal"
 
 // Actions cell component
 function ActionsCell({ staff }: { staff: StaffWithLaptops }) {
@@ -116,6 +117,24 @@ function ActionsCell({ staff }: { staff: StaffWithLaptops }) {
         description={`Are you sure you want to delete this staff member? ${staff.laptops && staff.laptops.length > 0 ? 'This staff member has assigned laptops and cannot be deleted.' : 'This will remove them from the system.'}`}
         itemName={`${staff.firstname} ${staff.lastname} (${staff.email})`}
         isDeleting={isDeleting}
+      />
+    </>
+  )
+}
+
+// History cell component
+function HistoryCell({ staff }: { staff: StaffWithLaptops }) {
+  const [historyModalOpen, setHistoryModalOpen] = useState(false)
+  return (
+    <>
+      <Button variant="ghost" size="sm" onClick={() => setHistoryModalOpen(true)}>
+        <History className="h-4 w-4" />
+      </Button>
+      <StaffHistoryModal
+        staffId={staff.id}
+        staffName={`${staff.firstname} ${staff.lastname}`}
+        isOpen={historyModalOpen}
+        onClose={() => setHistoryModalOpen(false)}
       />
     </>
   )
@@ -258,6 +277,15 @@ export const columns: ColumnDef<StaffWithLaptops>[] = [
           )}
         </div>
       )
+    },
+  },
+  {
+    id: "history",
+    header: "History",
+    enableHiding: false,
+    cell: ({ row }) => {
+      const staff = row.original;
+      return <HistoryCell staff={staff} />;
     },
   },
   {

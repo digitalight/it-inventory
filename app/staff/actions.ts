@@ -3,6 +3,7 @@
 
 import { prisma } from '@/lib/prisma'; // Import your singleton Prisma client
 import { revalidatePath } from 'next/cache'; // To refresh data after changes
+import { LaptopManager } from '@/lib/laptop-management';
 
 export async function getStaff() {
     try {
@@ -373,4 +374,14 @@ export async function deleteStaff(id: string) {
         console.error('Error deleting staff:', e);
         return { error: 'Failed to delete staff. Please try again.' };
     }
+}
+
+export async function getStaffHistory(staffId: string) {
+  try {
+    const history = await LaptopManager.getStaffLaptopHistory(staffId);
+    return { success: true, data: history };
+  } catch (error) {
+    console.error('Failed to get staff history:', error);
+    return { success: false, error: 'Failed to load staff history' };
+  }
 }
