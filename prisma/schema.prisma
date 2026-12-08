@@ -21,6 +21,7 @@ model Laptop {
   assignedTo        Staff?                    @relation(fields: [assignedToId], references: [id])
   assignmentHistory LaptopAssignmentHistory[]
   statusHistory     LaptopStatusHistory[]
+  agreements        LaptopAgreement[]
 }
 
 model Staff {
@@ -36,6 +37,46 @@ model Staff {
   leavingDate       DateTime?
   laptops           Laptop[]
   assignmentHistory LaptopAssignmentHistory[]
+  agreements        LaptopAgreement[]
+}
+
+// Key/value application settings (DocuSeal, Microsoft 365, kiosk...).
+// Secret values are stored encrypted (AES-256-GCM) - see lib/settings.ts
+model AppSetting {
+  key       String   @id
+  value     String
+  isSecret  Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+// A laptop agreement + acceptable use policy signing request, tracked through DocuSeal
+model LaptopAgreement {
+  id                   String    @id @default(uuid())
+  laptopId             String
+  staffId              String? // cleared if the staff record is later deleted; the snapshot below is kept
+  staffFirstname       String
+  staffLastname        String
+  staffEmail           String
+  docusealSubmissionId Int?
+  signingUrl           String?
+  status               String    @default("Pending") // Pending, Signed, Cancelled
+  queuedForKioskAt     DateTime?
+  requestedBy          String?
+  signedAt             DateTime?
+  documentsJson        String? // JSON: [{ name, fileName }] files stored in uploads/agreements/<id>/
+  emailSentAt          DateTime?
+  sharepointUploadedAt DateTime?
+  sharepointUrl        String?
+  lastError            String?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  laptop               Laptop    @relation(fields: [laptopId], references: [id], onDelete: Cascade)
+  staff                Staff?    @relation(fields: [staffId], references: [id], onDelete: SetNull)
+
+  @@index([laptopId])
+  @@index([staffId])
+  @@index([status])
+  @@index([docusealSubmissionId])
 }
 
 model LaptopStatusHistory {

@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Home, Laptop, Users, Cable, ShoppingCart, LogOut, UserCog } from 'lucide-react'
+import { Home, Laptop, Users, Cable, ShoppingCart, LogOut, UserCog, Settings } from 'lucide-react'
 
 interface NavBarProps {
   user?: {
@@ -81,6 +81,14 @@ export default function NavBar({ user }: NavBarProps) {
               <Button variant="ghost" className="text-white hover:bg-blue-600 hover:text-white transition-colors flex items-center gap-2">
                 <UserCog className="h-4 w-4" />
                 Users
+              </Button>
+            </Link>
+          )}
+          {user.role === 'admin' && (
+            <Link href="/admin/settings" passHref>
+              <Button variant="ghost" className="text-white hover:bg-blue-600 hover:text-white transition-colors flex items-center gap-2">
+                <Settings className="h-4 w-4" />
+                Settings
               </Button>
             </Link>
           )}
