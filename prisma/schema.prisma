@@ -42,6 +42,7 @@ model Staff {
   laptops           Laptop[]
   assignmentHistory LaptopAssignmentHistory[]
   agreements        LaptopAgreement[]
+  leaverChecks      LeaverCheck[]
 }
 
 // Key/value application settings (DocuSeal, Microsoft 365, kiosk...).
@@ -111,7 +112,7 @@ model LaptopAssignmentHistory {
 model LaptopChecklist {
   id              String   @id @default(uuid())
   laptopId        String
-  type            String   // Assignment | Return
+  type            String // Assignment | Return
   staffName       String?
   chargerIncluded Boolean  @default(false)
   caseIncluded    Boolean  @default(false)
@@ -224,7 +225,7 @@ model OrderDocument {
 model User {
   id        String   @id @default(uuid())
   username  String   @unique
-  password  String   // Will store hashed passwords
+  password  String // Will store hashed passwords
   email     String?  @unique
   role      String   @default("user") // user, admin
   isActive  Boolean  @default(true)
@@ -252,4 +253,33 @@ model Device {
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
   category     DeviceCategory @relation(fields: [categoryId], references: [id])
+}
+
+// A system/account that must be deactivated when a member of staff leaves (configurable by admins).
+// Systems that already have audit history are archived (isActive = false) rather than deleted.
+model LeaverSystem {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  sortOrder   Int           @default(0)
+  isActive    Boolean       @default(true)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  checks      LeaverCheck[]
+}
+
+// One row per leaver per system: who confirmed it was deactivated, and when
+model LeaverCheck {
+  id          String       @id @default(uuid())
+  staffId     String
+  systemId    String
+  status      String       @default("Pending") // Pending | Done | NotApplicable
+  notes       String?
+  completedBy String?
+  completedAt DateTime?
+  updatedAt   DateTime     @updatedAt
+  staff       Staff        @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  system      LeaverSystem @relation(fields: [systemId], references: [id], onDelete: Cascade)
+
+  @@unique([staffId, systemId])
 }

@@ -4,7 +4,7 @@ import { DataTable } from '@/components/ui/data-table'; // The data table compon
 import { columns } from '../columns'; // Your column definitions
 import { AddStaffModal } from '@/components/add-staff-modal'; // The add staff modal
 import { Button } from '@/components/ui/button';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, FileText } from 'lucide-react';
 import Link from 'next/link';
 
 export default async function LeavingStaffPage() {
@@ -27,7 +27,21 @@ export default async function LeavingStaffPage() {
 
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-3xl font-bold">Staff Who Have Left</h2>
-        <AddStaffModal />
+        <div className="flex items-center gap-2">
+          <Link href="/staff/leavers/checklist">
+            <Button variant="outline" className="gap-2">
+              <ClipboardCheck className="h-4 w-4" />
+              Leavers Checklist
+            </Button>
+          </Link>
+          <Link href="/staff/leavers/report">
+            <Button variant="outline" className="gap-2">
+              <FileText className="h-4 w-4" />
+              Audit Report
+            </Button>
+          </Link>
+          <AddStaffModal />
+        </div>
       </div>
       
       <DataTable columns={columns} data={staff} />
