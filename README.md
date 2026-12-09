@@ -50,6 +50,12 @@ Open your browser and go to: **http://localhost:3000**
 - **📦 Order Management** - Handle orders from suppliers with document uploads
 - **📊 Dashboard** - Overview of everything at a glance
 
+## ✍️ Signing laptop agreements (optional)
+
+Staff can sign the laptop agreement and acceptable use policy on a kiosk device using a self-hosted
+[DocuSeal](https://www.docuseal.com/) server. Signed copies are stored, uploaded to SharePoint and emailed
+to the member of staff. See [docs/DOCUSEAL_SETUP.md](docs/DOCUSEAL_SETUP.md) and `.env.example`.
+
 ## 🎯 First Steps After Login
 
 1. **Change Admin Password**

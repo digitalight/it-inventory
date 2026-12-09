@@ -47,3 +47,6 @@ next-env.d.ts
 uploads/**/*
 !uploads/.gitkeep
 !uploads/orders/.gitkeep
+
+# keep the documented example env file
+!.env.example

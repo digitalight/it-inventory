@@ -7,6 +7,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { WipeLaptopButton } from '@/components/wipe-laptop-button';
 import { CompleteRepairButton } from '@/components/complete-repair-button';
+import { AgreementPanel, AgreementView } from '@/components/agreement-panel';
+import { getBooleanSetting, getSetting } from '@/lib/settings';
+import { parseDocuments } from '@/lib/agreements';
 import { ArrowLeft, Calendar, User, Settings, Laptop } from 'lucide-react';
 import Link from 'next/link';
 
@@ -64,7 +67,32 @@ async function getLaptopDetails(id: string) {
   // Get laptop history
   const history = await LaptopManager.getLaptopHistory(id);
 
-  return { laptop, history };
+  // Signed agreement / acceptable use policy records
+  const agreementRows = await prisma.laptopAgreement.findMany({
+    where: { laptopId: id },
+    orderBy: { createdAt: 'desc' },
+  });
+  const agreements: AgreementView[] = agreementRows.map((a) => ({
+    id: a.id,
+    status: a.status,
+    createdAt: a.createdAt.toISOString(),
+    signedAt: a.signedAt ? a.signedAt.toISOString() : null,
+    requestedBy: a.requestedBy,
+    onKiosk: !!a.queuedForKioskAt,
+    staffName: `${a.staffFirstname} ${a.staffLastname}`,
+    documents: parseDocuments(a.documentsJson),
+    emailSent: !!a.emailSentAt,
+    sharepointUploaded: !!a.sharepointUploadedAt,
+    sharepointUrl: a.sharepointUrl,
+    lastError: a.lastError,
+  }));
+
+  const integrationReady =
+    !!(await getSetting('docuseal.apiKey')) && !!(await getSetting('docuseal.templateId')) && !!(await getSetting('docuseal.webhookSecret'));
+  const mailEnabled = await getBooleanSetting('mail.enabled');
+  const sharepointEnabled = await getBooleanSetting('sharepoint.enabled');
+
+  return { laptop, history, agreements, integrationReady, mailEnabled, sharepointEnabled };
 }
 
 function getStatusBadgeVariant(status: string) {
@@ -109,7 +137,7 @@ export default async function LaptopDetailsPage({ params }: LaptopDetailsPagePro
     notFound();
   }
 
-  const { laptop, history } = data;
+  const { laptop, history, agreements, integrationReady, mailEnabled, sharepointEnabled } = data;
 
   // Combine and sort history items
   const allHistoryItems = [
@@ -274,6 +302,16 @@ export default async function LaptopDetailsPage({ params }: LaptopDetailsPagePro
               )}
             </CardContent>
           </Card>
+
+          {/* Agreements */}
+          <AgreementPanel
+            laptopId={laptop.id}
+            assigned={!!laptop.assignedToId}
+            integrationReady={integrationReady}
+            mailEnabled={mailEnabled}
+            sharepointEnabled={sharepointEnabled}
+            agreements={agreements}
+          />
         </div>
 
         {/* Right Column - History */}

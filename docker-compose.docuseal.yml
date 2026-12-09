@@ -1,0 +1,17 @@
+# Self-hosted DocuSeal for the laptop agreement signing kiosk.
+# Start with:  docker compose -f docker-compose.docuseal.yml up -d
+# DocuSeal then listens on http://<server>:3001  (the inventory app uses 3000).
+# Put both behind your HTTPS reverse proxy before using the kiosk in production.
+services:
+  docuseal:
+    image: docuseal/docuseal:latest
+    container_name: docuseal
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./docuseal-data:/data/docuseal
+    environment:
+      # Set to your public hostname (without https://) once it is behind HTTPS
+      # - FORCE_SSL=sign.school.local
+      - TZ=Europe/London
