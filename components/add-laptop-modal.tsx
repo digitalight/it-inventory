@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Plus, Upload, ChevronDown } from "lucide-react"
+import { Plus, Upload, Download, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -44,6 +44,12 @@ export function AddLaptopModal() {
           <DropdownMenuItem onClick={() => setModalType('import')}>
             <Upload className="mr-2 h-4 w-4" />
             Import from CSV
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <a href="/api/laptops/export" download="laptops.csv">
+              <Download className="mr-2 h-4 w-4" />
+              Download CSV
+            </a>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -4,6 +4,7 @@
 import { prisma } from '@/lib/prisma'; // Import your singleton Prisma client
 import { revalidatePath } from 'next/cache'; // To refresh data after changes
 import { LaptopManager } from '@/lib/laptop-management';
+import { parseCSV } from '@/lib/csv';
 
 export async function getStaff() {
     try {
@@ -179,14 +180,14 @@ export async function importStaffFromCSV(formData: FormData) {
 
     try {
         const text = await file.text();
-        const lines = text.split('\n').filter(line => line.trim());
+        const lines = parseCSV(text);
         
         if (lines.length < 2) {
             return { error: 'CSV file must contain a header row and at least one data row.' };
         }
 
         // Parse header row (case-insensitive)
-        const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+        const headers = lines[0].map(h => h.toLowerCase());
         const requiredHeaders = ['email', 'firstname', 'lastname'];
         const missingHeaders = requiredHeaders.filter(h => !headers.includes(h));
         
@@ -209,7 +210,7 @@ export async function importStaffFromCSV(formData: FormData) {
 
         // Process each data row
         for (let i = 1; i < lines.length; i++) {
-            const row = lines[i].split(',').map(cell => cell.trim());
+            const row = lines[i];
             
             if (row.length < requiredHeaders.length) {
                 errors.push(`Row ${i + 1}: Insufficient columns`);
@@ -264,6 +265,8 @@ export async function importStaffFromCSV(formData: FormData) {
                     await prisma.staff.update({
                         where: { id: existingStaff.id },
                         data: {
+                            firstname,
+                            lastname,
                             department,
                             isteacher,
                             startDate,
