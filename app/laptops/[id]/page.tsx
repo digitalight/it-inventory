@@ -7,14 +7,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { WipeLaptopButton } from '@/components/wipe-laptop-button';
 import { CompleteRepairButton } from '@/components/complete-repair-button';
-<<<<<<< Updated upstream
 import { AgreementPanel, AgreementView } from '@/components/agreement-panel';
 import { getBooleanSetting, getSetting } from '@/lib/settings';
 import { parseDocuments } from '@/lib/agreements';
-import { ArrowLeft, Calendar, User, Settings, Laptop } from 'lucide-react';
-=======
 import { ArrowLeft, Calendar, User, Settings, Laptop, ClipboardCheck, ShieldAlert } from 'lucide-react';
->>>>>>> Stashed changes
 import Link from 'next/link';
 
 // Type definitions for history items

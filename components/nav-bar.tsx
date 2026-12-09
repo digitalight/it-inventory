@@ -4,11 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-<<<<<<< Updated upstream
-import { Home, Laptop, Users, Cable, ShoppingCart, LogOut, UserCog, Settings } from 'lucide-react'
-=======
-import { Home, Laptop, Users, Cable, ShoppingCart, LogOut, UserCog, MonitorSmartphone } from 'lucide-react'
->>>>>>> Stashed changes
+import { Home, Laptop, Users, Cable, ShoppingCart, LogOut, UserCog, MonitorSmartphone, Settings } from 'lucide-react'
 
 interface NavBarProps {
   user?: {

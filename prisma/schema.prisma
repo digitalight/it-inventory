@@ -24,11 +24,8 @@ model Laptop {
   assignedTo        Staff?                    @relation(fields: [assignedToId], references: [id])
   assignmentHistory LaptopAssignmentHistory[]
   statusHistory     LaptopStatusHistory[]
-<<<<<<< Updated upstream
   agreements        LaptopAgreement[]
-=======
   checklists        LaptopChecklist[]
->>>>>>> Stashed changes
 }
 
 model Staff {
