@@ -50,3 +50,5 @@ uploads/**/*
 
 # keep the documented example env file
 !.env.example
+
+docuseal-data/
