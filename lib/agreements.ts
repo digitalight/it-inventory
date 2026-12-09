@@ -5,7 +5,7 @@ import { join, basename } from 'path'
 import { prisma } from '@/lib/prisma'
 import { createSubmission, downloadFile, getSubmission } from '@/lib/docuseal'
 import { sendMail, sanitizeName, uploadToSharePoint } from '@/lib/graph'
-import { getBooleanSetting, getSetting } from '@/lib/settings'
+import { getBooleanSetting, getSetting, trimTrailingSlash } from '@/lib/settings'
 
 export interface StoredDocument {
   name: string
@@ -248,11 +248,19 @@ export async function sendToKiosk(agreementId: string) {
 }
 
 export async function getNextKioskAgreement() {
-  return prisma.laptopAgreement.findFirst({
+  const next = await prisma.laptopAgreement.findFirst({
     where: { status: 'Pending', queuedForKioskAt: { not: null }, signingUrl: { not: null } },
     orderBy: { queuedForKioskAt: 'desc' },
     select: { id: true, signingUrl: true },
   })
+  if (!next?.signingUrl) return next
+
+  // The stored URL has the DocuSeal host from when the request was created (possibly
+  // localhost), so rebuild it from the currently configured kiosk-facing URL.
+  const publicUrl = trimTrailingSlash((await getSetting('docuseal.publicUrl')) || '')
+  if (!publicUrl) return next
+  const stored = new URL(next.signingUrl)
+  return { ...next, signingUrl: `${publicUrl}${stored.pathname}${stored.search}` }
 }
 
 export async function cancelAgreement(agreementId: string) {
