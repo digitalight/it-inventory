@@ -21,7 +21,7 @@ export default async function RootLayout({
     <html lang="en">
       <body className="font-sans">
         <NavBar user={user} />
-        <main className="min-h-[calc(100vh-64px)] bg-gray-50 pb-10">{children}</main>
+        <main className="min-h-[calc(100vh-64px)] bg-gray-50 pb-10 print:bg-white print:pb-0 print:min-h-0">{children}</main>
         <Toaster />
       </body>
     </html>

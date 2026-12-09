@@ -58,7 +58,7 @@ export function Navigation() {
   }
 
   return (
-    <nav className="bg-gradient-to-r from-blue-700 to-indigo-800 p-4 text-white shadow-lg">
+    <nav className="bg-gradient-to-r from-blue-700 to-indigo-800 p-4 text-white shadow-lg print:hidden">
       <div className="container mx-auto flex justify-between items-center">
         <Link href="/" passHref>
           <span className="text-2xl font-bold cursor-pointer hover:text-blue-200 transition-colors">
