@@ -13,7 +13,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { returnLaptop } from "@/app/dashboard/return-actions";
 import { toast } from "sonner";
 import { Undo2 } from "lucide-react";
@@ -35,20 +37,37 @@ export function ReturnLaptopButton({
 }: ReturnLaptopButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [notes, setNotes] = useState("");
+  const [chargerIncluded, setChargerIncluded] = useState(true);
+  const [caseIncluded, setCaseIncluded] = useState(true);
+  const [hasDamage, setHasDamage] = useState(false);
+  const [damageNotes, setDamageNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const resetForm = () => {
+    setNotes("");
+    setChargerIncluded(true);
+    setCaseIncluded(true);
+    setHasDamage(false);
+    setDamageNotes("");
+  };
 
   const handleReturn = async () => {
     setIsSubmitting(true);
     
     try {
-      const result = await returnLaptop(laptopId, staffId, notes);
+      const result = await returnLaptop(laptopId, staffId, notes, {
+        chargerIncluded,
+        caseIncluded,
+        hasDamage,
+        damageNotes: hasDamage ? damageNotes : undefined,
+      });
       
       if (result.success) {
         toast.success("Laptop returned successfully", {
           description: `${laptopInfo} has been marked as returned and unassigned from ${staffName}.`
         });
         setIsOpen(false);
-        setNotes("");
+        resetForm();
       } else {
         toast.error("Failed to return laptop", {
           description: result.error
@@ -89,6 +108,48 @@ export function ReturnLaptopButton({
             <div className="text-sm">
               <div className="font-medium">{laptopInfo}</div>
               <div className="text-gray-600">Assigned to: {staffName}</div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label>Condition Checklist</Label>
+            <div className="space-y-2 rounded-lg border p-3">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="return-btn-charger"
+                  checked={chargerIncluded}
+                  onCheckedChange={(checked) => setChargerIncluded(checked === true)}
+                  disabled={isSubmitting}
+                />
+                <Label htmlFor="return-btn-charger" className="font-normal cursor-pointer">Charger returned</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="return-btn-case"
+                  checked={caseIncluded}
+                  onCheckedChange={(checked) => setCaseIncluded(checked === true)}
+                  disabled={isSubmitting}
+                />
+                <Label htmlFor="return-btn-case" className="font-normal cursor-pointer">Case/bag returned</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="return-btn-damage"
+                  checked={hasDamage}
+                  onCheckedChange={(checked) => setHasDamage(checked === true)}
+                  disabled={isSubmitting}
+                />
+                <Label htmlFor="return-btn-damage" className="font-normal cursor-pointer">Visible damage present</Label>
+              </div>
+              {hasDamage && (
+                <Textarea
+                  placeholder="Describe the damage..."
+                  value={damageNotes}
+                  onChange={(e) => setDamageNotes(e.target.value)}
+                  disabled={isSubmitting}
+                  rows={2}
+                />
+              )}
             </div>
           </div>
           

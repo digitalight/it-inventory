@@ -26,9 +26,20 @@ type LaptopData = {
   deviceName: string | null
   serialNumber: string
   status: string
+  purchaseDate?: Date | string | null
+  warrantyExpiry?: Date | string | null
+  purchasePrice?: number | null
   assignedTo: {
     email: string
   } | null
+}
+
+// Format a date value for an <input type="date"> defaultValue (expects YYYY-MM-DD)
+function toDateInputValue(value?: Date | string | null): string {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toISOString().split('T')[0];
 }
 
 export default function EditLaptopForm({ 
@@ -101,6 +112,41 @@ export default function EditLaptopForm({
           className="mt-1" 
           placeholder="staff.member@school.edu"
           defaultValue={laptop.assignedTo?.email || ''} 
+        />
+      </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="purchaseDate">Purchase Date (Optional)</Label>
+          <Input 
+            id="purchaseDate" 
+            name="purchaseDate" 
+            type="date" 
+            className="mt-1" 
+            defaultValue={toDateInputValue(laptop.purchaseDate)} 
+          />
+        </div>
+        <div>
+          <Label htmlFor="warrantyExpiry">Warranty Expiry (Optional)</Label>
+          <Input 
+            id="warrantyExpiry" 
+            name="warrantyExpiry" 
+            type="date" 
+            className="mt-1" 
+            defaultValue={toDateInputValue(laptop.warrantyExpiry)} 
+          />
+        </div>
+      </div>
+      <div>
+        <Label htmlFor="purchasePrice">Purchase Price (Optional)</Label>
+        <Input 
+          id="purchasePrice" 
+          name="purchasePrice" 
+          type="number" 
+          step="0.01" 
+          min="0" 
+          className="mt-1" 
+          placeholder="e.g., 899.99"
+          defaultValue={laptop.purchasePrice ?? ''} 
         />
       </div>
       <SubmitButton />

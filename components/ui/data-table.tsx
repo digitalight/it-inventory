@@ -2,6 +2,7 @@
 
 import {
   ColumnDef,
+  RowSelectionState,
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
@@ -10,7 +11,7 @@ import {
   SortingState,
   useReactTable,
 } from "@tanstack/react-table"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 
 import {
   Table,
@@ -22,6 +23,7 @@ import {
 } from "@/components/ui/table"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 
 interface DataTableProps<TData, TValue> {
@@ -29,6 +31,8 @@ interface DataTableProps<TData, TValue> {
   data: TData[]
   showSearch?: boolean
   searchPlaceholder?: string
+  enableRowSelection?: boolean
+  onSelectionChange?: (selectedRows: TData[]) => void
 }
 
 export function DataTable<TData, TValue>({
@@ -36,19 +40,52 @@ export function DataTable<TData, TValue>({
   data,
   showSearch = true,
   searchPlaceholder = "Search...",
+  enableRowSelection = false,
+  onSelectionChange,
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>([])
   const [globalFilter, setGlobalFilter] = useState<string>("")
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({})
+
+  const tableColumns = enableRowSelection
+    ? [
+        {
+          id: "select",
+          header: ({ table }) => (
+            <Checkbox
+              checked={
+                table.getIsAllPageRowsSelected() ||
+                (table.getIsSomePageRowsSelected() && "indeterminate")
+              }
+              onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+              aria-label="Select all"
+            />
+          ),
+          cell: ({ row }) => (
+            <Checkbox
+              checked={row.getIsSelected()}
+              onCheckedChange={(value) => row.toggleSelected(!!value)}
+              aria-label="Select row"
+            />
+          ),
+          enableSorting: false,
+          enableHiding: false,
+        } as ColumnDef<TData, TValue>,
+        ...columns,
+      ]
+    : columns
 
   const table = useReactTable({
     data,
-    columns,
+    columns: tableColumns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     onSortingChange: setSorting,
     getSortedRowModel: getSortedRowModel(),
     onGlobalFilterChange: setGlobalFilter,
     getFilteredRowModel: getFilteredRowModel(),
+    enableRowSelection,
+    onRowSelectionChange: setRowSelection,
     globalFilterFn: (row, columnId, filterValue) => {
       const searchValue = String(filterValue).toLowerCase()
       
@@ -158,6 +195,7 @@ export function DataTable<TData, TValue>({
     state: {
       sorting,
       globalFilter,
+      rowSelection,
     },
     initialState: {
       pagination: {
@@ -166,6 +204,13 @@ export function DataTable<TData, TValue>({
       globalFilter: "",
     },
   })
+
+  useEffect(() => {
+    if (!enableRowSelection || !onSelectionChange) return
+    const selectedRows = table.getFilteredSelectedRowModel().rows.map((row) => row.original)
+    onSelectionChange(selectedRows)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rowSelection])
 
   return (
     <div className="w-full h-full flex flex-col">
@@ -227,7 +272,7 @@ export function DataTable<TData, TValue>({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-24 text-center">
+                <TableCell colSpan={tableColumns.length} className="h-24 text-center">
                   No results.
                 </TableCell>
               </TableRow>

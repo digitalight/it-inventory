@@ -29,6 +29,9 @@ export async function addLaptop(formData: FormData) {
   const serialNumber = formData.get('serialNumber') as string;
   const status = formData.get('status') as string;
   const assignedToEmail = formData.get('assignedTo') as string | null;
+  const purchaseDate = formData.get('purchaseDate') as string | null;
+  const warrantyExpiry = formData.get('warrantyExpiry') as string | null;
+  const purchasePrice = formData.get('purchasePrice') as string | null;
 
   if (!make || !model || !serialNumber || !status) {
     return { error: 'Missing required fields.' };
@@ -67,6 +70,9 @@ export async function addLaptop(formData: FormData) {
         serialNumber,
         status,
         assignedToId,
+        purchaseDate: purchaseDate ? new Date(purchaseDate) : null,
+        warrantyExpiry: warrantyExpiry ? new Date(warrantyExpiry) : null,
+        purchasePrice: purchasePrice ? parseFloat(purchasePrice) : null,
       },
     });
     revalidatePath('/laptops'); // Tell Next.js to refresh the /laptops page's data
@@ -230,6 +236,9 @@ export async function updateLaptop(formData: FormData) {
   const serialNumber = formData.get('serialNumber') as string;
   const status = formData.get('status') as LaptopStatus;
   const assignedToEmail = formData.get('assignedTo') as string | null;
+  const purchaseDate = formData.get('purchaseDate') as string | null;
+  const warrantyExpiry = formData.get('warrantyExpiry') as string | null;
+  const purchasePrice = formData.get('purchasePrice') as string | null;
 
   if (!id || !make || !model || !serialNumber || !status) {
     return { error: 'Missing required fields.' };
@@ -293,11 +302,17 @@ export async function updateLaptop(formData: FormData) {
       serialNumber: string;
       assignedToId?: string | null;
       status?: string;
+      purchaseDate: Date | null;
+      warrantyExpiry: Date | null;
+      purchasePrice: number | null;
     } = {
       make,
       model,
       deviceName: deviceName || null,
       serialNumber,
+      purchaseDate: purchaseDate ? new Date(purchaseDate) : null,
+      warrantyExpiry: warrantyExpiry ? new Date(warrantyExpiry) : null,
+      purchasePrice: purchasePrice ? parseFloat(purchasePrice) : null,
     };
 
     // Only update assignment if status allows it and we have a valid assignment
@@ -335,6 +350,57 @@ export async function deleteLaptop(id: string) {
   } catch (e: unknown) {
     console.error('Error deleting laptop:', e);
     return { error: 'Failed to delete laptop. Please try again.' };
+  }
+}
+
+export async function bulkRetireLaptops(ids: string[]) {
+  if (!ids || ids.length === 0) {
+    return { error: 'No laptops selected.' };
+  }
+
+  try {
+    const results = await Promise.allSettled(
+      ids.map((id) =>
+        LaptopManager.updateLaptopStatus(id, 'Retired', {
+          reason: 'Bulk retirement',
+          changedBy: 'System'
+        })
+      )
+    );
+
+    const failed = results.filter((r) => r.status === 'rejected').length;
+    const succeeded = ids.length - failed;
+
+    revalidatePath('/laptops');
+    revalidatePath('/');
+
+    if (failed > 0) {
+      return { success: true, message: `${succeeded} laptop(s) retired, ${failed} failed (already retired or invalid).` };
+    }
+    return { success: true, message: `${succeeded} laptop(s) retired successfully.` };
+  } catch (e: unknown) {
+    console.error('Error bulk retiring laptops:', e);
+    return { error: 'Failed to retire selected laptops. Please try again.' };
+  }
+}
+
+export async function bulkDeleteLaptops(ids: string[]) {
+  if (!ids || ids.length === 0) {
+    return { error: 'No laptops selected.' };
+  }
+
+  try {
+    const result = await prisma.laptop.deleteMany({
+      where: { id: { in: ids } }
+    });
+
+    revalidatePath('/laptops');
+    revalidatePath('/');
+
+    return { success: true, message: `${result.count} laptop(s) deleted successfully.` };
+  } catch (e: unknown) {
+    console.error('Error bulk deleting laptops:', e);
+    return { error: 'Failed to delete selected laptops. Please try again.' };
   }
 }
 
@@ -521,7 +587,17 @@ export async function getAvailableLaptops() {
   }
 }
 
-export async function assignLaptopToStaff(laptopId: string, staffId: string) {
+export async function assignLaptopToStaff(
+  laptopId: string,
+  staffId: string,
+  checklist?: {
+    chargerIncluded: boolean;
+    caseIncluded: boolean;
+    hasDamage: boolean;
+    damageNotes?: string;
+    notes?: string;
+  }
+) {
   if (!laptopId || !staffId) {
     return { error: 'Laptop ID and Staff ID are required.' };
   }
@@ -564,6 +640,19 @@ export async function assignLaptopToStaff(laptopId: string, staffId: string) {
         status: 'Assigned'
       }
     });
+
+    if (checklist) {
+      await LaptopManager.recordChecklist(laptopId, {
+        type: 'Assignment',
+        staffName: `${staff.firstname} ${staff.lastname}`,
+        chargerIncluded: checklist.chargerIncluded,
+        caseIncluded: checklist.caseIncluded,
+        hasDamage: checklist.hasDamage,
+        damageNotes: checklist.damageNotes || undefined,
+        notes: checklist.notes || undefined,
+        completedBy: 'System'
+      });
+    }
 
     revalidatePath('/laptops');
     revalidatePath('/staff');

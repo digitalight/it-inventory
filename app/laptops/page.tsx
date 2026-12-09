@@ -1,7 +1,6 @@
 // app/laptops/page.tsx
 import { getLaptops } from './actions'; // Import your server action
-import { DataTable } from '@/components/ui/data-table'; // The data table component
-import { columns } from './columns'; // Your column definitions
+import { LaptopsTable } from './laptops-table'; // Table with bulk actions
 import { AddLaptopModal } from '@/components/add-laptop-modal'; // The add laptop modal
 import { requireAuth } from '@/lib/auth-simple';
 
@@ -19,7 +18,7 @@ export default async function LaptopsPage() {
         <AddLaptopModal />
       </div>
       
-      <DataTable columns={columns} data={laptops} />
+      <LaptopsTable laptops={laptops} />
     </div>
   );
 }

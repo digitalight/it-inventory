@@ -1,13 +1,13 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Laptop, Users, Wrench, AlertTriangle, Package } from "lucide-react"
+import { Laptop, Users, Wrench, AlertTriangle, Package, RotateCcw } from "lucide-react"
 
 interface DashboardCardProps {
   title: string
   value: number
   description: string
-  iconName: 'laptop' | 'users' | 'wrench' | 'alertTriangle' | 'package'
+  iconName: 'laptop' | 'users' | 'wrench' | 'alertTriangle' | 'package' | 'rotateCcw'
   className?: string
 }
 
@@ -30,6 +30,8 @@ export function DashboardCard({
         return AlertTriangle
       case 'package':
         return Package
+      case 'rotateCcw':
+        return RotateCcw
       default:
         return Laptop
     }

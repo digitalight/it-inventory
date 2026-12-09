@@ -4,7 +4,11 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
+<<<<<<< Updated upstream
 import { Home, Laptop, Users, Cable, ShoppingCart, LogOut, UserCog, Settings } from 'lucide-react'
+=======
+import { Home, Laptop, Users, Cable, ShoppingCart, LogOut, UserCog, MonitorSmartphone } from 'lucide-react'
+>>>>>>> Stashed changes
 
 interface NavBarProps {
   user?: {
@@ -56,6 +60,12 @@ export default function NavBar({ user }: NavBarProps) {
             <Button variant="ghost" className="text-white hover:bg-blue-600 hover:text-white transition-colors flex items-center gap-2">
               <Laptop className="h-4 w-4" />
               Laptops
+            </Button>
+          </Link>
+          <Link href="/devices" passHref>
+            <Button variant="ghost" className="text-white hover:bg-blue-600 hover:text-white transition-colors flex items-center gap-2">
+              <MonitorSmartphone className="h-4 w-4" />
+              Other Devices
             </Button>
           </Link>
           <Link href="/staff" passHref>

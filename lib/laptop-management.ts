@@ -134,10 +134,10 @@ export class LaptopManager {
   }
 
   /**
-   * Gets laptop history including both status changes and assignments
+   * Gets laptop history including status changes, assignments and condition checklists
    */
   static async getLaptopHistory(laptopId: string) {
-    const [statusHistory, assignmentHistory] = await Promise.all([
+    const [statusHistory, assignmentHistory, checklists] = await Promise.all([
       prisma.laptopStatusHistory.findMany({
         where: { laptopId },
         orderBy: { changedAt: 'desc' }
@@ -154,10 +154,35 @@ export class LaptopManager {
           }
         },
         orderBy: { assignedAt: 'desc' }
+      }),
+      prisma.laptopChecklist.findMany({
+        where: { laptopId },
+        orderBy: { createdAt: 'desc' }
       })
     ]);
 
-    return { statusHistory, assignmentHistory };
+    return { statusHistory, assignmentHistory, checklists };
+  }
+
+  /**
+   * Records a condition checklist completed at assignment or return time
+   */
+  static async recordChecklist(laptopId: string, data: {
+    type: 'Assignment' | 'Return';
+    staffName?: string;
+    chargerIncluded: boolean;
+    caseIncluded: boolean;
+    hasDamage: boolean;
+    damageNotes?: string;
+    notes?: string;
+    completedBy?: string;
+  }) {
+    return await prisma.laptopChecklist.create({
+      data: {
+        laptopId,
+        ...data
+      }
+    });
   }
 
   /**

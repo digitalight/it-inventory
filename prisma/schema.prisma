@@ -18,10 +18,17 @@ model Laptop {
   updatedAt         DateTime                  @updatedAt
   returnDate        DateTime?
   deviceName        String?
+  purchaseDate      DateTime?
+  warrantyExpiry    DateTime?
+  purchasePrice     Float?
   assignedTo        Staff?                    @relation(fields: [assignedToId], references: [id])
   assignmentHistory LaptopAssignmentHistory[]
   statusHistory     LaptopStatusHistory[]
+<<<<<<< Updated upstream
   agreements        LaptopAgreement[]
+=======
+  checklists        LaptopChecklist[]
+>>>>>>> Stashed changes
 }
 
 model Staff {
@@ -102,6 +109,21 @@ model LaptopAssignmentHistory {
   notes        String?
   staff        Staff?    @relation(fields: [staffId], references: [id])
   laptop       Laptop    @relation(fields: [laptopId], references: [id], onDelete: Cascade)
+}
+
+model LaptopChecklist {
+  id              String   @id @default(uuid())
+  laptopId        String
+  type            String   // Assignment | Return
+  staffName       String?
+  chargerIncluded Boolean  @default(false)
+  caseIncluded    Boolean  @default(false)
+  hasDamage       Boolean  @default(false)
+  damageNotes     String?
+  notes           String?
+  completedBy     String?
+  createdAt       DateTime @default(now())
+  laptop          Laptop   @relation(fields: [laptopId], references: [id], onDelete: Cascade)
 }
 
 model Category {
@@ -211,4 +233,26 @@ model User {
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model DeviceCategory {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  devices     Device[]
+}
+
+model Device {
+  id           String         @id @default(uuid())
+  categoryId   String
+  make         String
+  model        String
+  serialNumber String         @unique
+  status       String         @default("Available")
+  notes        String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  category     DeviceCategory @relation(fields: [categoryId], references: [id])
 }

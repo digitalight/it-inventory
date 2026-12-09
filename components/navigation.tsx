@@ -10,7 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Home, Laptop, Users, Cable, ShoppingCart, LogOut, User } from 'lucide-react';
+import { Home, Laptop, Users, Cable, ShoppingCart, LogOut, User, MonitorSmartphone } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useState, useEffect } from 'react';
 
@@ -77,6 +77,12 @@ export function Navigation() {
             <Button variant="ghost" className="text-white hover:bg-blue-600 hover:text-white transition-colors flex items-center gap-2">
               <Laptop className="h-4 w-4" />
               Laptops
+            </Button>
+          </Link>
+          <Link href="/devices" passHref>
+            <Button variant="ghost" className="text-white hover:bg-blue-600 hover:text-white transition-colors flex items-center gap-2">
+              <MonitorSmartphone className="h-4 w-4" />
+              Other Devices
             </Button>
           </Link>
           <Link href="/staff" passHref>

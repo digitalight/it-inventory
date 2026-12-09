@@ -76,6 +76,20 @@ export default function AddLaptopForm({ onSuccess }: { onSuccess?: () => void })
         <Label htmlFor="assignedTo">Assigned To Email (Optional)</Label>
         <Input id="assignedTo" name="assignedTo" type="email" className="mt-1" placeholder="staff.member@school.edu" />
       </div>
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label htmlFor="purchaseDate">Purchase Date (Optional)</Label>
+          <Input id="purchaseDate" name="purchaseDate" type="date" className="mt-1" />
+        </div>
+        <div>
+          <Label htmlFor="warrantyExpiry">Warranty Expiry (Optional)</Label>
+          <Input id="warrantyExpiry" name="warrantyExpiry" type="date" className="mt-1" />
+        </div>
+      </div>
+      <div>
+        <Label htmlFor="purchasePrice">Purchase Price (Optional)</Label>
+        <Input id="purchasePrice" name="purchasePrice" type="number" step="0.01" min="0" className="mt-1" placeholder="e.g., 899.99" />
+      </div>
       <SubmitButton />
     </form>
   );

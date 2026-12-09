@@ -7,10 +7,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { WipeLaptopButton } from '@/components/wipe-laptop-button';
 import { CompleteRepairButton } from '@/components/complete-repair-button';
+<<<<<<< Updated upstream
 import { AgreementPanel, AgreementView } from '@/components/agreement-panel';
 import { getBooleanSetting, getSetting } from '@/lib/settings';
 import { parseDocuments } from '@/lib/agreements';
 import { ArrowLeft, Calendar, User, Settings, Laptop } from 'lucide-react';
+=======
+import { ArrowLeft, Calendar, User, Settings, Laptop, ClipboardCheck, ShieldAlert } from 'lucide-react';
+>>>>>>> Stashed changes
 import Link from 'next/link';
 
 // Type definitions for history items
@@ -36,6 +40,19 @@ interface AssignmentHistoryItem {
     lastname: string;
     email: string;
   } | null;
+}
+
+interface ChecklistHistoryItem {
+  id: string;
+  type: string;
+  staffName?: string | null;
+  chargerIncluded: boolean;
+  caseIncluded: boolean;
+  hasDamage: boolean;
+  damageNotes?: string | null;
+  notes?: string | null;
+  completedBy?: string | null;
+  createdAt: Date;
 }
 
 interface LaptopDetailsPageProps {
@@ -162,6 +179,15 @@ export default async function LaptopDetailsPage({ params }: LaptopDetailsPagePro
       notes: item.notes,
       staff: item.staff,
       unassignedAt: item.unassignedAt,
+    })),
+    ...history.checklists.map((item: ChecklistHistoryItem) => ({
+      type: 'checklist' as const,
+      date: new Date(item.createdAt),
+      title: `${item.type} condition checklist${item.staffName ? ` for ${item.staffName}` : ''}`,
+      description: item.hasDamage ? 'Damage reported' : 'No damage reported',
+      changedBy: item.completedBy,
+      notes: item.notes,
+      checklist: item,
     }))
   ].sort((a, b) => b.date.getTime() - a.date.getTime());
 
@@ -263,6 +289,51 @@ export default async function LaptopDetailsPage({ params }: LaptopDetailsPagePro
             </CardContent>
           </Card>
 
+          {/* Purchase & Warranty Information */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <ShieldAlert className="h-5 w-5" />
+                Purchase &amp; Warranty
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Purchase Date</label>
+                  <p className="text-sm font-semibold">
+                    {laptop.purchaseDate ? new Date(laptop.purchaseDate).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not set'}
+                  </p>
+                </div>
+                <div>
+                  <label className="text-sm font-medium text-gray-500">Purchase Price</label>
+                  <p className="text-sm font-semibold">
+                    {laptop.purchasePrice != null ? `£${laptop.purchasePrice.toFixed(2)}` : 'Not set'}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-sm font-medium text-gray-500">Warranty Expiry</label>
+                <div className="mt-1 flex items-center gap-2">
+                  <p className="text-sm font-semibold">
+                    {laptop.warrantyExpiry ? new Date(laptop.warrantyExpiry).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' }) : 'Not set'}
+                  </p>
+                  {laptop.warrantyExpiry && (() => {
+                    const daysLeft = Math.ceil((new Date(laptop.warrantyExpiry).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+                    if (daysLeft < 0) {
+                      return <Badge variant="destructive" className="text-xs">Expired</Badge>;
+                    }
+                    if (daysLeft <= 30) {
+                      return <Badge variant="destructive" className="text-xs">Expires in {daysLeft}d</Badge>;
+                    }
+                    return <Badge variant="default" className="text-xs">Active</Badge>;
+                  })()}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Assignment Information */}
           <Card>
             <CardHeader>
@@ -323,7 +394,7 @@ export default async function LaptopDetailsPage({ params }: LaptopDetailsPagePro
                 Laptop History
               </CardTitle>
               <CardDescription>
-                Complete timeline of status changes and assignments
+                Complete timeline of status changes, assignments and condition checklists
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -339,10 +410,12 @@ export default async function LaptopDetailsPage({ params }: LaptopDetailsPagePro
                       <div className="flex items-start gap-4">
                         {/* Timeline dot */}
                         <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                          item.type === 'status' ? 'bg-blue-500' : 'bg-green-500'
+                          item.type === 'status' ? 'bg-blue-500' : item.type === 'checklist' ? 'bg-purple-500' : 'bg-green-500'
                         }`}>
                           {item.type === 'status' ? (
                             <Settings className="h-4 w-4 text-white" />
+                          ) : item.type === 'checklist' ? (
+                            <ClipboardCheck className="h-4 w-4 text-white" />
                           ) : (
                             <User className="h-4 w-4 text-white" />
                           )}
@@ -354,8 +427,8 @@ export default async function LaptopDetailsPage({ params }: LaptopDetailsPagePro
                             <h4 className="text-sm font-semibold text-gray-900">
                               {item.title}
                             </h4>
-                            <Badge variant={item.type === 'status' ? 'default' : 'secondary'}>
-                              {item.type === 'status' ? 'Status Change' : 'Assignment'}
+                            <Badge variant={item.type === 'status' ? 'default' : item.type === 'checklist' ? 'outline' : 'secondary'}>
+                              {item.type === 'status' ? 'Status Change' : item.type === 'checklist' ? 'Checklist' : 'Assignment'}
                             </Badge>
                           </div>
                           
@@ -385,6 +458,25 @@ export default async function LaptopDetailsPage({ params }: LaptopDetailsPagePro
                                   <span className="font-medium">Returned: </span>
                                   {new Date(item.unassignedAt).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                                 </span>
+                              )}
+                            </div>
+                          )}
+
+                          {item.type === 'checklist' && item.checklist && (
+                            <div className="mt-2 flex flex-wrap gap-2">
+                              <Badge variant={item.checklist.chargerIncluded ? 'default' : 'destructive'} className="text-xs">
+                                {item.checklist.chargerIncluded ? 'Charger ✓' : 'Charger missing'}
+                              </Badge>
+                              <Badge variant={item.checklist.caseIncluded ? 'default' : 'destructive'} className="text-xs">
+                                {item.checklist.caseIncluded ? 'Case ✓' : 'Case missing'}
+                              </Badge>
+                              <Badge variant={item.checklist.hasDamage ? 'destructive' : 'default'} className="text-xs">
+                                {item.checklist.hasDamage ? 'Damage reported' : 'No damage'}
+                              </Badge>
+                              {item.checklist.hasDamage && item.checklist.damageNotes && (
+                                <div className="w-full text-xs p-2 bg-red-50 border border-red-200 rounded">
+                                  <span className="font-medium">Damage notes: </span>{item.checklist.damageNotes}
+                                </div>
                               )}
                             </div>
                           )}

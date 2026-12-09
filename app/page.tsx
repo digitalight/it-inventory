@@ -30,7 +30,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Dashboard Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <DashboardCard
           title="Laptops Assigned"
           value={stats.assignedLaptops}
@@ -53,6 +53,14 @@ export default async function DashboardPage() {
           description="Currently being repaired"
           iconName="wrench"
           className="border-orange-200 bg-orange-50"
+        />
+
+        <DashboardCard
+          title="Returned (Awaiting Wipe)"
+          value={stats.returnedLaptops}
+          description="Handed in, ready to be wiped"
+          iconName="rotateCcw"
+          className="border-blue-200 bg-blue-50"
         />
         
         <DashboardCard

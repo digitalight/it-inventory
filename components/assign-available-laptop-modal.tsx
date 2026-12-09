@@ -10,6 +10,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { StaffSelector } from "@/components/staff-selector"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { Checkbox } from "@/components/ui/checkbox"
 import { useStaffSelection } from "@/hooks/use-staff-selection"
 import { assignLaptopToStaff } from "@/app/laptops/actions"
 import { toast } from "sonner"
@@ -29,6 +32,10 @@ export function AssignAvailableLaptopModal({
   laptopName 
 }: AssignAvailableLaptopModalProps) {
   const [isAssigning, setIsAssigning] = useState(false)
+  const [chargerIncluded, setChargerIncluded] = useState(true)
+  const [caseIncluded, setCaseIncluded] = useState(true)
+  const [hasDamage, setHasDamage] = useState(false)
+  const [damageNotes, setDamageNotes] = useState("")
   
   const {
     selectedStaffId,
@@ -41,6 +48,13 @@ export function AssignAvailableLaptopModal({
     onModalOpen: isOpen 
   })
 
+  const resetChecklist = () => {
+    setChargerIncluded(true)
+    setCaseIncluded(true)
+    setHasDamage(false)
+    setDamageNotes("")
+  }
+
   const handleAssign = async () => {
     if (!selectedStaffId) {
       toast.error("Please select a staff member")
@@ -49,7 +63,12 @@ export function AssignAvailableLaptopModal({
 
     setIsAssigning(true)
     try {
-      const result = await assignLaptopToStaff(laptopId, selectedStaffId)
+      const result = await assignLaptopToStaff(laptopId, selectedStaffId, {
+        chargerIncluded,
+        caseIncluded,
+        hasDamage,
+        damageNotes: hasDamage ? damageNotes : undefined,
+      })
       
       if (result?.error) {
         toast.error('Error: ' + result.error)
@@ -58,6 +77,7 @@ export function AssignAvailableLaptopModal({
         toast.success(`Laptop assigned to ${selectedStaff?.firstname} ${selectedStaff?.lastname} successfully`)
         onClose()
         resetSelection()
+        resetChecklist()
       }
     } catch (error) {
       console.error('Failed to assign laptop:', error)
@@ -69,6 +89,7 @@ export function AssignAvailableLaptopModal({
 
   const handleClose = () => {
     resetSelection()
+    resetChecklist()
     onClose()
   }
 
@@ -93,6 +114,48 @@ export function AssignAvailableLaptopModal({
             isLoading={isLoading}
             noStaffMessage="No staff members available for assignment."
           />
+
+          <div className="space-y-2">
+            <Label>Condition Checklist</Label>
+            <div className="space-y-2 rounded-lg border p-3">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="assign-charger"
+                  checked={chargerIncluded}
+                  onCheckedChange={(checked) => setChargerIncluded(checked === true)}
+                  disabled={isAssigning}
+                />
+                <Label htmlFor="assign-charger" className="font-normal cursor-pointer">Charger included</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="assign-case"
+                  checked={caseIncluded}
+                  onCheckedChange={(checked) => setCaseIncluded(checked === true)}
+                  disabled={isAssigning}
+                />
+                <Label htmlFor="assign-case" className="font-normal cursor-pointer">Case/bag included</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="assign-damage"
+                  checked={hasDamage}
+                  onCheckedChange={(checked) => setHasDamage(checked === true)}
+                  disabled={isAssigning}
+                />
+                <Label htmlFor="assign-damage" className="font-normal cursor-pointer">Visible damage present</Label>
+              </div>
+              {hasDamage && (
+                <Textarea
+                  placeholder="Describe the damage..."
+                  value={damageNotes}
+                  onChange={(e) => setDamageNotes(e.target.value)}
+                  disabled={isAssigning}
+                  rows={2}
+                />
+              )}
+            </div>
+          </div>
         </div>
 
         <div className="flex justify-end space-x-2">

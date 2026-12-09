@@ -30,6 +30,7 @@ import { CompleteRepairModal } from "@/components/complete-repair-modal"
 import { ReassignLaptopModal } from "@/components/reassign-laptop-modal"
 import { MarkRepairModal } from "@/components/mark-repair-modal"
 import { AssignAvailableLaptopModal } from "@/components/assign-available-laptop-modal"
+import { ReturnLaptopModal } from "@/components/return-laptop-modal"
 import Link from "next/link"
 
 // Actions cell component
@@ -45,6 +46,7 @@ function ActionsCell({ laptop }: { laptop: LaptopWithStaff }) {
   const [isDeleting, setIsDeleting] = useState(false)
   const [retireModalOpen, setRetireModalOpen] = useState(false)
   const [isRetiring, setIsRetiring] = useState(false)
+  const [returnModalOpen, setReturnModalOpen] = useState(false)
 
   const handleRetire = async () => {
     setIsRetiring(true)
@@ -121,6 +123,14 @@ function ActionsCell({ laptop }: { laptop: LaptopWithStaff }) {
               className="text-blue-600"
             >
               Reassign Laptop
+            </DropdownMenuItem>
+          )}
+          {laptop.status === 'Assigned' && laptop.assignedTo && (
+            <DropdownMenuItem 
+              onClick={() => setReturnModalOpen(true)}
+              className="text-orange-600"
+            >
+              Return Laptop
             </DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={() => setHistoryModalOpen(true)}>
@@ -248,12 +258,23 @@ function ActionsCell({ laptop }: { laptop: LaptopWithStaff }) {
         laptopId={laptop.id}
         laptopName={laptop.deviceName || `${laptop.make} ${laptop.model}`}
       />
+
+      {/* Return Laptop Modal */}
+      {laptop.assignedTo && (
+        <ReturnLaptopModal
+          isOpen={returnModalOpen}
+          onClose={() => setReturnModalOpen(false)}
+          laptopId={laptop.id}
+          laptopName={laptop.deviceName || `${laptop.make} ${laptop.model}`}
+          staffId={laptop.assignedTo.id}
+          staffName={`${laptop.assignedTo.firstname} ${laptop.assignedTo.lastname}`}
+        />
+      )}
     </>
   )
 }
-
 // Define the type for laptop with staff relationship
-type LaptopWithStaff = {
+export type LaptopWithStaff = {
   id: string
   make: string
   model: string
@@ -261,6 +282,9 @@ type LaptopWithStaff = {
   serialNumber: string
   status: string
   assignedToId: string | null
+  purchaseDate: Date | string | null
+  warrantyExpiry: Date | string | null
+  purchasePrice: number | null
   assignedTo: {
     id: string
     email: string
